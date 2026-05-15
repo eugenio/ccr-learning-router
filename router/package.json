@@ -1,0 +1,16 @@
+{
+  "name": "router",
+  "version": "1.0.0",
+  "description": "",
+  "main": "custom-router.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-sqlite3": "^12.10.0"
+  }
+}

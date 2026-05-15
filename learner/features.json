@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "features": [
+    {"name": "total_tokens",          "type": "float", "default": 0},
+    {"name": "num_tools",             "type": "int",   "default": 0},
+    {"name": "num_messages",          "type": "int",   "default": 0},
+    {"name": "system_tokens",         "type": "float", "default": 0},
+    {"name": "last_is_tool_result",   "type": "bool",  "default": 0},
+    {"name": "thinking_budget",       "type": "int",   "default": 0},
+    {"name": "has_images",            "type": "bool",  "default": 0},
+    {"name": "recent_turn_length",    "type": "int",   "default": 0},
+    {"name": "has_code_block",        "type": "bool",  "default": 0},
+    {"name": "has_error_text",        "type": "bool",  "default": 0},
+    {"name": "num_tool_results_hist", "type": "int",   "default": 0},
+    {"name": "mean_message_length",   "type": "float", "default": 0},
+    {"name": "max_message_length",    "type": "float", "default": 0},
+    {"name": "distinct_tool_names",   "type": "int",   "default": 0},
+    {"name": "turn_index",            "type": "int",   "default": 0}
+  ],
+  "tiers": ["S", "M", "L"],
+  "tier_models": {
+    "S": "cortecs,mistral-small-2603",
+    "M": "cortecs,minimax-m2.7",
+    "L": "cortecs,kimi-k2.6"
+  },
+"reward": {
+  "baseline":          1.0,
+  "upgrade_override": -2.0,
+  "downgrade_override": -0.3,
+  "upstream_error":   -1.0,
+  "cost_coeff":       -0.001,
+  "tier_bonus": {
+    "S":  0.5,
+    "M":  0.2,
+    "L":  0.0
+  }
+},
+  "thresholds": {
+    "min_labels_for_gbdt":   500,
+    "min_outcomes_for_bandit": 1500,
+    "long_context_tokens":   40000,
+    "subagent_max_system":    2000
+  }
+}

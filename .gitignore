@@ -1,0 +1,127 @@
+# ---- Node / JS (router/) ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# ---- Python (learner/, scripts/) ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.tox/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+
+# ---- Build / dist ----
+build/
+dist/
+*.egg-info/
+*.egg
+
+# ---- Runtime artifacts (CCR-learning-router specific) ----
+# Local SQLite (learning data lives at ~/.claude-code-router/learning/db.sqlite
+# but if anyone copies it into the repo, never commit it)
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Log files (CCR generates these; never commit)
+*.log
+logs/
+
+# Trained model artifacts (regenerable; live in ~/.claude-code-router/learning/models/)
+models/*.json
+!models/.gitkeep
+
+# ---- IDE / OS ----
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Secrets / local config ----
+.env
+.env.*
+*.local
+*.local.json
+.claude/settings.local.json
+config.local.json
+secrets/
+*.key
+*.pem
+credentials*.json
+
+# ----- project-template additions -----
+# .gitignore additions — append these to your project's .gitignore.
+# Covers common outputs from tools used across the protein_ai_platform stack.
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+.pixi/
+
+# --- Coverage ---
+.coverage
+.coverage.*
+coverage_html/
+coverage.xml
+htmlcov/
+
+# --- Testing ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node / semantic-release ---
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# --- Secrets / local config ---
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+credentials.json
+settings.local.json
+
+# --- Editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Docs build ---
+docs/_build/
+site/
