@@ -1,0 +1,31 @@
+# .coveragerc — standalone coverage config (alternative to [tool.coverage.*] in pyproject.toml)
+
+[run]
+source =
+    learner
+
+omit =
+    */tests/*
+    */__pycache__/*
+    */migrations/*
+    */_vendor/*
+
+branch = true
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+
+show_missing = true
+precision = 1
+fail_under = 30
+
+[html]
+directory = coverage_html
+
+[xml]
+output = coverage.xml

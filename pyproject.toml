@@ -1,0 +1,108 @@
+[project]
+name = "ccr-learning-router"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Self-improving custom router for claude-code-router with tiered routing policies (heuristic, GBDT, LinUCB bandit)"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["learner*"]
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = [
+    "-v", "--tb=short", "--strict-markers",
+    "--cov=learner",
+    "--cov-report=term-missing",
+    "--cov-report=html:coverage_html",
+]
+markers = [
+    "smoke: fast sanity checks",
+    "slow: tests with real I/O or long runtimes",
+    "integration: integration tests",
+    "e2e: end-to-end tests",
+    "edge_cases: edge-case tests",
+]
+timeout = 60
+
+# ---------------------------------------------------------------------------
+# mypy
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# bandit
+# ---------------------------------------------------------------------------
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips = ["B101"]
+
+# ---------------------------------------------------------------------------
+# coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["learner"]
+omit = ["*/tests/*", "*/__pycache__/*"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+show_missing = true
+precision = 1
+
+# ---------------------------------------------------------------------------
+# ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = ["scripts/", "notebooks/", "*.ipynb", ".pixi/", ".venv/"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
+ignore = [
+    "E402",
+    "E501",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["learner"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F841"]
+
+# ---------------------------------------------------------------------------
+# bumpversion
+# ---------------------------------------------------------------------------
+[tool.bumpversion]
+current_version = "0.1.0"
+commit = false
+tag = false
+tag_name = "v{new_version}"
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'
