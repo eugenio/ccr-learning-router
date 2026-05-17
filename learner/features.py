@@ -88,6 +88,7 @@ def extract_features(body: dict) -> dict[str, float | int]:
 
     body_str = json.dumps(body, separators=(",", ":"))
     has_images = '"type":"image"' in body_str
+    has_web_search = bool(re.search(r'"googleSearch"|"web_search_options"', body_str))
     tool_names = {t.get("name") for t in tools if isinstance(t, dict) and t.get("name")}
     num_tool_results_hist = sum(1 for m in messages if _is_all_tool_results(m))
 
@@ -99,6 +100,7 @@ def extract_features(body: dict) -> dict[str, float | int]:
         "last_is_tool_result": 1 if _is_all_tool_results(last) else 0,
         "thinking_budget": (body.get("thinking") or {}).get("budget_tokens", 0) or 0,
         "has_images": 1 if has_images else 0,
+        "has_web_search": 1 if has_web_search else 0,
         "recent_turn_length": len(recent),
         "has_code_block": 1 if CODE_FENCE_RE.search(recent or "") else 0,
         "has_error_text": 1 if ERROR_RE.search(recent or "") else 0,
@@ -127,5 +129,6 @@ def hash_features(features: dict) -> str:
         "thinking_budget": 1 if features["thinking_budget"] > 0 else 0,
         "has_code_block": features["has_code_block"],
         "has_error_text": features["has_error_text"],
+        "has_web_search": features["has_web_search"],
     }
     return hashlib.sha1(json.dumps(buckets, sort_keys=True).encode()).hexdigest()[:16]

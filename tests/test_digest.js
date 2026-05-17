@@ -58,6 +58,32 @@ const FIXTURES = [
       tools: [{ name: "bash" }, { name: "read_file" }, { name: "str_replace" }],
     },
   },
+  {
+    name: "web_search",
+    body: {
+      messages: [
+        {
+          role: "user",
+          content: [{ type: "text", text: "What are today's news headlines?" }],
+        },
+      ],
+      tools: [{ googleSearch: {} }],
+      system: "You are a helpful browser assistant.",
+    },
+  },
+  {
+    name: "web_search_options",
+    body: {
+      messages: [
+        {
+          role: "user",
+          content: [{ type: "text", text: "Latest Mars rover updates" }],
+        },
+      ],
+      tools: [{ name: "web_search_preview", web_search_options: {} }],
+      system: "You are a helpful assistant.",
+    },
+  },
 ];
 
 function deepClose(a, b, eps = 1e-6) {
@@ -74,32 +100,43 @@ function deepClose(a, b, eps = 1e-6) {
   return a === b;
 }
 
-const tmp = path.join(__dirname, ".fixtures.json");
-fs.writeFileSync(tmp, JSON.stringify(FIXTURES, null, 2));
+const tmpDir = __dirname;
+const tmpFixture = path.join(tmpDir, '.fixtures.json');
+fs.writeFileSync(tmpFixture, JSON.stringify(FIXTURES, null, 2));
 
-// Run a tiny Python script that imports features.py and produces the same vectors
+// Write the Python script to a file, then execute it. Python inline -c escaping
+// varies by platform and shell, so this is more robust.
+const pyScriptPath = path.join(tmpDir, '.digest_test.py');
 const pyScript = `
 import json, sys
-sys.path.insert(0, "${path.join(__dirname, "..", "learner").replace(/\\/g, "\\\\")}")
+sys.path.insert(0, ${JSON.stringify(path.join(__dirname, '..', 'learner'))})
 from features import extract_features, to_vector
-fixtures = json.load(open(${JSON.stringify(tmp)}))
+fixtures = json.load(open(${JSON.stringify(tmpFixture)}))
 out = []
 for fx in fixtures:
-    f = extract_features(fx["body"])
-    out.append({"name": fx["name"], "features": f, "vector": to_vector(f)})
+    f = extract_features(fx['body'])
+    out.append({'name': fx['name'], 'features': f, 'vector': to_vector(f)})
 print(json.dumps(out))
 `;
+fs.writeFileSync(pyScriptPath, pyScript);
+
+function python3() {
+  try { execSync('python3 --version', { encoding: 'utf8', windowsHide: true }); return 'python3'; } catch (_) {}
+  try { execSync('py --version', { encoding: 'utf8', windowsHide: true }); return 'py'; } catch (_) {}
+  try { execSync('python --version', { encoding: 'utf8', windowsHide: true }); return 'python'; } catch (_) {}
+  return 'python3'; // give up, let it fail cleanly
+}
 
 let pyOutput;
 try {
-  pyOutput = execSync(`python3 -c '${pyScript.replace(/'/g, "'\\''")}'`, {
-    encoding: "utf8",
-  });
+  pyOutput = execSync(`${python3()} ${pyScriptPath}`, { encoding: 'utf8', windowsHide: true });
 } catch (e) {
-  console.error("python3 invocation failed:", e.message);
-  console.error("ensure python3 + numpy are installed (the digest test only needs python3).");
+  console.error('python3 invocation failed:', e.message);
+  console.error('ensure python3 + numpy are installed (the digest test only needs python3).');
   process.exit(1);
 }
+fs.unlinkSync(pyScriptPath);
+fs.unlinkSync(tmpFixture);
 const pyResults = JSON.parse(pyOutput);
 
 let failed = 0;
@@ -124,7 +161,6 @@ for (const fx of FIXTURES) {
   }
 }
 
-fs.unlinkSync(tmp);
 if (failed) {
   console.error(`\n${failed} fixture(s) failed`);
   process.exit(1);

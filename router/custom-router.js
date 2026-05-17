@@ -8,8 +8,11 @@ const tier1 = require("./tier1-gbdt");
 const tier2 = require("./tier2-bandit");
 const store = require("./store");
 
-const POLICY = process.env.CCR_TIER || "0";
 const TIER_MODELS = SPEC.tier_models;
+const WEB_SEARCH_MODELS = SPEC.web_search_models || {
+  native: "cortecs,gemini-2.5-flash",
+  fallback: "cortecs,minimax-m2.7",
+};
 
 // Inline subagent override — bypasses everything, by design.
 const SUBAGENT_RE = /<CCR-SUBAGENT-MODEL>(.+?)<\/CCR-SUBAGENT-MODEL>/;
@@ -28,6 +31,7 @@ function getRecentText(body) {
 }
 
 module.exports = async function router(req, config) {
+  const POLICY = (config && config.tier) || process.env.CCR_TIER || "0";
   let result;
   try {
     const body = req.body || {};
@@ -56,7 +60,14 @@ module.exports = async function router(req, config) {
     }
 
     const tier = decision.tier;
-    const model = TIER_MODELS[tier];
+
+    // 3.5 Web search capability override — native Gemini googleSearch.
+    // If the request body requests web search grounding, we MUST use a model
+    // that advertises that capability. This is orthogonal to tier policy.
+    const chosenModel = features.has_web_search ? WEB_SEARCH_MODELS.native : TIER_MODELS[tier];
+    if (features.has_web_search) {
+      policyTag = `web_search->${tier}`;
+    }
 
     // 4. Log async-fire-and-forget. logDecision swallows errors.
     store.logDecision({
@@ -66,12 +77,12 @@ module.exports = async function router(req, config) {
       features,
       policy: policyTag,
       chosen_tier: tier,
-      chosen_model: model,
+      chosen_model: chosenModel,
       ucb_scores: decision.scores || null,
       was_explore: decision.was_explore || false,
     });
 
-    result = model;
+    result = chosenModel;
   } catch (e) {
     // Catastrophic failure: route to M-tier and log.
     console.error("[ccr-router] dispatch failed:", e.message);

@@ -8,6 +8,7 @@
     {"name": "last_is_tool_result",   "type": "bool",  "default": 0},
     {"name": "thinking_budget",       "type": "int",   "default": 0},
     {"name": "has_images",            "type": "bool",  "default": 0},
+    {"name": "has_web_search",        "type": "bool",  "default": 0},
     {"name": "recent_turn_length",    "type": "int",   "default": 0},
     {"name": "has_code_block",        "type": "bool",  "default": 0},
     {"name": "has_error_text",        "type": "bool",  "default": 0},
@@ -23,6 +24,10 @@
     "M": "cortecs,minimax-m2.7",
     "L": "cortecs,kimi-k2.6"
   },
+  "web_search_models": {
+    "native": "cortecs,gemini-2.5-flash",
+    "fallback": "cortecs,minimax-m2.7"
+  },
 "reward": {
   "baseline":          1.0,
   "upgrade_override": -2.0,
@@ -32,7 +37,8 @@
   "tier_bonus": {
     "S":  0.5,
     "M":  0.2,
-    "L":  0.0
+    "L":  0.0,
+    "W":  0.2
   }
 },
   "thresholds": {

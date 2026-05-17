@@ -1,3 +1,6 @@
+# ---- Test artifacts ----
+tests/.fixtures*.json
+
 # ---- Node / JS (router/) ----
 node_modules/
 npm-debug.log*

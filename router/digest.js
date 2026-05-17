@@ -12,6 +12,8 @@ const SPEC = JSON.parse(fs.readFileSync(SPEC_PATH, "utf8"));
 const CODE_FENCE_RE = /```|^\s{4}\S/m;
 const ERROR_RE = /\b(error|exception|traceback|stack trace|undefined is not|cannot read|EADDR|ECONN)\b/i;
 
+const WEB_SEARCH_TOOL_RE = /"googleSearch"|"web_search_options"/;
+
 const approxTokens = (s) => (typeof s === "string" ? Math.ceil(s.length / 4) : 0);
 
 const collectText = (content) => {
@@ -72,6 +74,9 @@ function extractFeatures(body) {
   const bodyStr = JSON.stringify(body);
   const hasImages = bodyStr.indexOf('"type":"image"') !== -1;
 
+  // Web search detection (Gemini native googleSearch or web_search_options)
+  const hasWebSearch = WEB_SEARCH_TOOL_RE.test(bodyStr) ? 1 : 0;
+
   // Tool stats
   const toolNames = new Set(tools.map((t) => t.name).filter(Boolean));
   const numToolResultsHist = messages.reduce(
@@ -87,6 +92,7 @@ function extractFeatures(body) {
     last_is_tool_result: isAllToolResults(last) ? 1 : 0,
     thinking_budget: (body.thinking && body.thinking.budget_tokens) || 0,
     has_images: hasImages ? 1 : 0,
+    has_web_search: hasWebSearch,
     recent_turn_length: recentUserText.length,
     has_code_block: CODE_FENCE_RE.test(recentUserText) ? 1 : 0,
     has_error_text: ERROR_RE.test(recentUserText) ? 1 : 0,
@@ -115,6 +121,7 @@ function hashFeatures(features) {
     thinking_budget: features.thinking_budget > 0 ? 1 : 0,
     has_code_block: features.has_code_block,
     has_error_text: features.has_error_text,
+    has_web_search: features.has_web_search,
   };
   return crypto
     .createHash("sha1")
