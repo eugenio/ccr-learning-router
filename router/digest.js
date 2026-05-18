@@ -12,7 +12,13 @@ const SPEC = JSON.parse(fs.readFileSync(SPEC_PATH, "utf8"));
 const CODE_FENCE_RE = /```|^\s{4}\S/m;
 const ERROR_RE = /\b(error|exception|traceback|stack trace|undefined is not|cannot read|EADDR|ECONN)\b/i;
 
-const WEB_SEARCH_TOOL_RE = /"googleSearch"|"web_search_options"/;
+// Detect web-search tooling in the request body.
+// Three shapes exist in the wild:
+//   1. Gemini native:         tools: [{ googleSearch: {} }]
+//   2. OpenAI web_search:     tools: [{ type: "web_search_preview" }]
+//   3. OpenAI function call:  tools: [{ type:"function", function:{name:"web_search"} }]
+const WEB_SEARCH_RE_BODY = /"googleSearch"|"web_search_options"|"web_search_preview"/;
+const WEB_SEARCH_FN_NAMES = /\bweb_search\b/i;
 
 const approxTokens = (s) => (typeof s === "string" ? Math.ceil(s.length / 4) : 0);
 
@@ -74,8 +80,19 @@ function extractFeatures(body) {
   const bodyStr = JSON.stringify(body);
   const hasImages = bodyStr.indexOf('"type":"image"') !== -1;
 
-  // Web search detection (Gemini native googleSearch or web_search_options)
-  const hasWebSearch = WEB_SEARCH_TOOL_RE.test(bodyStr) ? 1 : 0;
+  // Web search detection — three shapes:
+  //   1. Gemini native:         tools: [{ googleSearch: {} }]
+  //   2. OpenAI web_search:     tools: [{ type: "web_search_preview" }]
+  //   3. OpenAI function call:  tools: [{ type:"function", function:{name:"web_search"} }]
+  const hasWebSearchBody = WEB_SEARCH_RE_BODY.test(bodyStr);
+  const hasWebSearchFn = tools.some(
+    (t) =>
+      t &&
+      t.type === "function" &&
+      t.function &&
+      WEB_SEARCH_FN_NAMES.test(t.function.name || "")
+  );
+  const hasWebSearch = hasWebSearchBody || hasWebSearchFn ? 1 : 0;
 
   // Tool stats
   const toolNames = new Set(tools.map((t) => t.name).filter(Boolean));

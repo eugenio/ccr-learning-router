@@ -88,7 +88,22 @@ def extract_features(body: dict) -> dict[str, float | int]:
 
     body_str = json.dumps(body, separators=(",", ":"))
     has_images = '"type":"image"' in body_str
-    has_web_search = bool(re.search(r'"googleSearch"|"web_search_options"', body_str))
+
+    # Web search detection — three shapes:
+    #   1. Gemini native:         tools: [{ googleSearch: {} }]
+    #   2. OpenAI web_search:     tools: [{ type: "web_search_preview" }]
+    #   3. OpenAI function call:  tools: [{ type:"function", function:{name:"web_search"} }]
+    has_web_search_body = bool(
+        re.search(r'"googleSearch"|"web_search_options"|"web_search_preview"', body_str)
+    )
+    has_web_search_fn = any(
+        isinstance(t, dict)
+        and t.get("type") == "function"
+        and isinstance(t.get("function"), dict)
+        and re.search(r"\bweb_search\b", t["function"].get("name", ""), re.IGNORECASE)
+        for t in tools
+    )
+    has_web_search = has_web_search_body or has_web_search_fn
     tool_names = {t.get("name") for t in tools if isinstance(t, dict) and t.get("name")}
     num_tool_results_hist = sum(1 for m in messages if _is_all_tool_results(m))
 

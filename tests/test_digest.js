@@ -72,16 +72,16 @@ const FIXTURES = [
     },
   },
   {
-    name: "web_search_options",
+    name: "web_search_fn",
     body: {
       messages: [
         {
           role: "user",
-          content: [{ type: "text", text: "Latest Mars rover updates" }],
+          content: [{ type: "text", text: "Latest stock prices" }],
         },
       ],
-      tools: [{ name: "web_search_preview", web_search_options: {} }],
-      system: "You are a helpful assistant.",
+      tools: [{ type: "function", function: { name: "web_search", description: "" } }],
+      system: "You are a market analyst.",
     },
   },
 ];
